@@ -1,5 +1,5 @@
 import WebThreads from "@/components/backgrounds/WebThreads";
-import styles from "./page.module.css";
+import styles from "./home.module.css";
 
 export default function LandingFrame({ children }: { children: React.ReactNode }) {
   return (

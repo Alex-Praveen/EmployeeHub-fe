@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./page.module.css";
+import styles from "./overview.module.css";
 
-import { listDepartments, type Department } from "../departments/api";
+import { listDepartments, type Department } from "@/features/departments/api";
 type Summary = { departments: number; locations: number; latest: string };
 
 export default function DepartmentSummary() {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { listDepartments } from "@/app/departments/api";
+import { listDepartments } from "@/features/departments/api";
 import { apiRequest } from "@/data/apiRequest";
 
 type Option = { id: number; name: string };

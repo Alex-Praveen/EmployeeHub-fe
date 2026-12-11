@@ -1,8 +1,8 @@
 import IconAction from "@/components/actions/IconAction";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { choices } from "../workspace";
+import { choices } from "@/config/workspace";
 import { fullName, post, type Person, type Editor } from "./api";
-import styles from "./page.module.css";
+import styles from "./leave-requests.module.css";
 
 export default function LeaveEditor({
   editor,

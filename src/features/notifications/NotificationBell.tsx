@@ -3,7 +3,7 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { notificationChanged, notificationRequest } from "./api";
-import styles from "./page.module.css";
+import styles from "./notifications.module.css";
 
 type Preview = {
   notificationId: number;

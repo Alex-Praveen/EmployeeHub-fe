@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import TransferForm from "./TransferForm";
 import AddEmployeesDialog from "./AddEmployeesDialog";
 import TeamRoster from "@/components/team/TeamRoster";
-import styles from "./page.module.css";
+import styles from "./departments.module.css";
 
 import type { Member } from "@/components/team/EmployeeProfile";
 

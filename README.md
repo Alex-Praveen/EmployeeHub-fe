@@ -16,7 +16,20 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
+
+| Directory | Contents |
+| --- | --- |
+| `src/app/` | Next.js page and API entry points, root layout, and global styles |
+| `src/features/` | Page implementations, feature-specific components, styles, and API helpers |
+| `src/components/` | Shared actions, backgrounds, records, shell, and team components |
+| `src/config/` | Workspace areas and record operation definitions |
+| `src/data/` | Shared API client, request caching, and session handling |
+| `public/` | Static assets |
+| `tests/` | Automated tests |
+| `docs/` | Project notes and supporting material |
+
+The home page implementation is in `src/features/home/HomePage.tsx`. Its route entry point is `src/app/page.tsx`.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

@@ -1,5 +1,5 @@
 "use client";
-import AttendanceScopeFilter from "@/app/attendance/AttendanceScopeFilter";
+import AttendanceScopeFilter from "@/features/attendance/AttendanceScopeFilter";
 import IconAction from "@/components/actions/IconAction";
 import styles from "./records.module.css";
 import { useState, useEffect, useRef } from "react";
@@ -11,7 +11,7 @@ import {
   typeOfField,
   type Operation,
   type Area,
-} from "@/app/workspace";
+} from "@/config/workspace";
 
 import StatusBadge, { isStatusField, statusClass, statusLabel } from "./StatusBadge";
 import RecordDialog, { type Row, type Selection } from "./RecordDialog";

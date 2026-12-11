@@ -3,7 +3,7 @@ import { apiRequest } from "@/data/apiRequest";
 import { employeeName, type Member } from "@/components/team/EmployeeProfile";
 import dialogStyles from "@/components/records/RecordDialog.module.css";
 import { postDepartment } from "./api";
-import styles from "./page.module.css";
+import styles from "./departments.module.css";
 
 type Candidate = Member & {
   departmentId: number | null;

@@ -7,7 +7,7 @@ import {
   postDepartment,
   type Department,
 } from "./api";
-import styles from "./page.module.css";
+import styles from "./departments.module.css";
 
 export default function TransferForm({
   members,

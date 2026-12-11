@@ -1,8 +1,8 @@
 import IconAction from "@/components/actions/IconAction";
 import { useEffect, useRef } from "react";
-import ProjectDetails, { type ProjectRecord } from "@/app/projects/ProjectDetails";
-import DepartmentTeam from "@/app/departments/DepartmentTeam";
-import { isIdentifier, label } from "@/app/workspace";
+import ProjectDetails, { type ProjectRecord } from "@/features/projects/ProjectDetails";
+import DepartmentTeam from "@/features/departments/DepartmentTeam";
+import { isIdentifier, label } from "@/config/workspace";
 import StatusBadge, { isStatusField } from "./StatusBadge";
 import styles from "./RecordDialog.module.css";
 

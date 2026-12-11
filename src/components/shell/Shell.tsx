@@ -3,10 +3,10 @@ import IconAction from "@/components/actions/IconAction";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Icon, modules } from "@/app/navigation";
+import { Icon, modules } from "./navigation";
 import { authChange, sessionLock } from "@/data/session";
 import { apiRequest, clearApiCache } from "@/data/apiRequest";
-import NotificationBell from "@/app/notifications/NotificationBell";
+import NotificationBell from "@/features/notifications/NotificationBell";
 import styles from "./shell.module.css";
 
 function subscribe(update: () => void) {

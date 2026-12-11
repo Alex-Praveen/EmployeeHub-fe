@@ -1,4 +1,4 @@
-import { areas } from "./workspace";
+import { areas } from "@/config/workspace";
 
 export const modules = areas.map((area) => ({
   ...area,

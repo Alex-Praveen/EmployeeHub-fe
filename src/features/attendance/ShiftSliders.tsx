@@ -1,5 +1,5 @@
 import { shiftMinutes, shiftTimes, type Adjustment } from "./bulkAttendance";
-import styles from "./page.module.css";
+import styles from "./attendance.module.css";
 
 function displayClock(clock: string) {
   const [hours, minutes] = clock.split(":");

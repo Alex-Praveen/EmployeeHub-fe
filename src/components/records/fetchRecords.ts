@@ -1,5 +1,5 @@
 import { apiRequest } from "@/data/apiRequest";
-import { typeOfField, type Operation } from "@/app/workspace";
+import { typeOfField, type Operation } from "@/config/workspace";
 
 export async function fetchRecords(
   operation: Operation,

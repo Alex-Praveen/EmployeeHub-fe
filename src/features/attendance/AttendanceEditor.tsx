@@ -2,10 +2,10 @@ import { apiRequest } from "@/data/apiRequest";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import IconAction from "@/components/actions/IconAction";
 import { statusLabel } from "@/components/records/StatusBadge";
-import { choices } from "../workspace";
+import { choices } from "@/config/workspace";
 import ShiftSliders from "./ShiftSliders";
 import { bulkAttendanceRows, standardShift, type Adjustment } from "./bulkAttendance";
-import styles from "./page.module.css";
+import styles from "./attendance.module.css";
 
 export type Entry = {
   attendanceId: number;
