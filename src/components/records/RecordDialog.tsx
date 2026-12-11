@@ -92,7 +92,10 @@ export default function RecordDialog({
           aria-label="Record information"
         >
           {area === "Departments" ? (
-            <DepartmentTeam departmentId={String(record.row.departmentId)} />
+            <DepartmentTeam
+              departmentId={String(record.row.departmentId)}
+              departmentName={record.title}
+            />
           ) : area === "Projects" ? (
             <ProjectDetails record={record.row as ProjectRecord} />
           ) : (

@@ -1,7 +1,7 @@
 "use client";
 import { apiRequest } from "@/data/apiRequest";
 import PageHeader from "@/components/actions/PageHeader";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import StatusBadge from "@/components/records/StatusBadge";
 import Records from "@/components/records/Records";
 import { areaForRoute } from "../workspace";
@@ -16,7 +16,15 @@ function dateKey(date: Date) {
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 }
-function Calendar({ today, onChange }: { today: string; onChange: () => void }) {
+function Calendar({
+  today,
+  onChange,
+  searchAction,
+}: {
+  today: string;
+  onChange: () => void;
+  searchAction: ReactNode;
+}) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [notice, setNotice] = useState("");
   const [day, select] = useState(today);
@@ -62,6 +70,7 @@ function Calendar({ today, onChange }: { today: string; onChange: () => void }) 
     <>
       {" "}
       <PageHeader title="Attendance" subtitle="Select a date to view the daily register.">
+        {searchAction}
         <IconAction
           disabled={!current || current.failed}
           icon="group"
@@ -225,21 +234,41 @@ export default function Page() {
   const [revision, setRevision] = useState(0);
   const [advanced, setAdvanced] = useState(false);
   useEffect(() => {
+    if (advanced) {
+      document.getElementById("attendance-search")?.focus();
+    }
+  }, [advanced]);
+  useEffect(() => {
     const timer = window.setTimeout(() => setToday(dateKey(new Date())), 0);
     return () => clearTimeout(timer);
   }, []);
   return (
     <div className={styles.workspace}>
-      {today && <Calendar today={today} onChange={() => setRevision((v) => v + 1)} />}
-      <IconAction
-        icon="search"
-        label="Advanced attendance search"
-        aria-expanded={advanced}
-        onClick={() => setAdvanced(!advanced)}
-      />
-      {advanced && (
-        <Records showHeader={false} key={revision} area={areaForRoute("attendance")} />
+      {today && (
+        <Calendar
+          today={today}
+          onChange={() => setRevision((v) => v + 1)}
+          searchAction={
+            <IconAction
+              icon="search"
+              label={advanced ? "Hide advanced search" : "Advanced attendance search"}
+              aria-expanded={advanced}
+              aria-controls="attendance-search"
+              onClick={() => setAdvanced((open) => !open)}
+            />
+          }
+        />
       )}
+      <section
+        id="attendance-search"
+        aria-label="Advanced attendance search"
+        tabIndex={-1}
+        hidden={!advanced}
+      >
+        {advanced && (
+          <Records showHeader={false} key={revision} area={areaForRoute("attendance")} />
+        )}
+      </section>
     </div>
   );
 }

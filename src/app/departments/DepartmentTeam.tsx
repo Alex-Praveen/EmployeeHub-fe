@@ -2,11 +2,20 @@ import { apiRequest } from "@/data/apiRequest";
 import IconAction from "@/components/actions/IconAction";
 import { useEffect, useState } from "react";
 import TransferForm from "./TransferForm";
+import AddEmployeesDialog from "./AddEmployeesDialog";
 import TeamRoster from "@/components/team/TeamRoster";
+import styles from "./page.module.css";
 
 import type { Member } from "@/components/team/EmployeeProfile";
 
-export default function DepartmentTeam({ departmentId }: { departmentId: string }) {
+export default function DepartmentTeam({
+  departmentId,
+  departmentName,
+}: {
+  departmentId: string;
+  departmentName: string;
+}) {
+  const [adding, setAdding] = useState(false);
   const [transfer, setTransfer] = useState(false);
   const [notice, setNotice] = useState("");
   const [members, setMembers] = useState<Member[] | null>(null);
@@ -22,6 +31,7 @@ export default function DepartmentTeam({ departmentId }: { departmentId: string 
           signal: controller.signal,
           cache: "no-store",
         },
+        0,
       );
       if (!response.ok) throw new Error("Team unavailable");
       const department = await response.json();
@@ -52,15 +62,35 @@ export default function DepartmentTeam({ departmentId }: { departmentId: string 
   return (
     <>
       {notice && <p role="status">{notice}</p>}
-      {members.length ? (
-        <>
-          <TeamRoster members={members} />
+      <div className={styles.teamActions}>
+        <button type="button" aria-haspopup="dialog" onClick={() => setAdding(true)}>
+          Add employees
+        </button>
+        {!!members.length && (
           <IconAction
             icon="transfer"
             label={transfer ? "Close transfer form" : "Transfer employee"}
             aria-expanded={transfer}
             onClick={() => setTransfer(!transfer)}
           />
+        )}
+      </div>
+      {adding && (
+        <AddEmployeesDialog
+          departmentId={departmentId}
+          departmentName={departmentName}
+          members={members}
+          onClose={() => setAdding(false)}
+          onAdded={(count) => {
+            setAdding(false);
+            setNotice(count === 1 ? "1 employee added." : `${count} employees added.`);
+            setAttempt((value) => value + 1);
+          }}
+        />
+      )}
+      {members.length ? (
+        <>
+          <TeamRoster members={members} />
           {transfer && (
             <TransferForm
               members={members}

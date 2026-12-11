@@ -2,8 +2,11 @@
 import IconAction from "@/components/actions/IconAction";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon, modules } from "@/app/navigation";
+import { authChange, sessionLock } from "@/data/session";
+import { apiRequest, clearApiCache } from "@/data/apiRequest";
+import NotificationBell from "@/app/notifications/NotificationBell";
 import styles from "./shell.module.css";
 
 function subscribe(update: () => void) {
@@ -36,9 +39,59 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const legacy = modules.find((item) => "#" + item.slug === location.hash);
     if (path === "/" && legacy) router.replace("/" + legacy.slug);
   }, [path, router]);
-  if (path === "/") return children;
+  const isPublic = path === "/" || path === "/login";
+  const [user, setUser] = useState<{ username: string; roles: string[] } | null>(null);
+  const profile = useRef<HTMLDialogElement>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (isPublic) return;
+    let active = true;
+    function changed(event: StorageEvent) {
+      if (event.key === authChange) {
+        clearApiCache();
+        location.reload();
+      }
+    }
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) location.reload();
+    }
+    window.addEventListener("storage", changed);
+    window.addEventListener("pageshow", restored);
+    apiRequest("/api/auth/me")
+      .then(async (res) => {
+        if (!res.ok) throw new Error();
+        const identity = await res.json();
+        if (active) setUser(identity);
+      })
+      .catch(() => {
+        if (active) setError("Could not verify your session.");
+      });
+    return () => {
+      active = false;
+      window.removeEventListener("storage", changed);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, [isPublic]);
+  async function logout() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      const res = await sessionLock(() => fetch("/api/auth/logout", { method: "POST" }));
+      if (!res.ok) throw new Error();
+      clearApiCache();
+      localStorage.setItem(authChange, String(Date.now()));
+      location.replace("/");
+    } catch {
+      setSigningOut(false);
+      setError("Sign-out failed. Try again.");
+    }
+  }
+  if (isPublic) return children;
   const links = [{ slug: "overview", name: "Overview" }, ...modules];
-  const current = modules.find((item) => "/" + item.slug === path)?.name ?? "Overview";
+  const current =
+    modules.find((item) => "/" + item.slug === path)?.name ??
+    (path === "/notifications" ? "Notifications" : "Overview");
   return (
     <div
       className={styles.shell}
@@ -58,6 +111,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <Link
                 key={slug}
                 href={href}
+                prefetch={false}
                 title={name}
                 aria-label={name}
                 aria-current={path === href ? "page" : undefined}
@@ -80,7 +134,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <span>
             Workspace　/　<strong>{current}</strong>
           </span>
-          <div>
+          <div className={styles.controls}>
             <IconAction
               icon="navbar"
               label={top ? "Undock navbar" : "Dock navbar"}
@@ -93,7 +147,66 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               onClick={theme}
               aria-pressed={dark}
             />
+            <div className={styles.account} role="group" aria-label="Account">
+              {user ? (
+                <>
+                  <NotificationBell key={user.username} />
+                  <IconAction
+                    icon="profile"
+                    label="View profile"
+                    aria-haspopup="dialog"
+                    aria-controls="account-profile"
+                    onClick={() => profile.current?.showModal()}
+                  />
+                  <IconAction
+                    icon="logout"
+                    label={signingOut ? "Signing out" : "Sign out"}
+                    disabled={signingOut}
+                    onClick={logout}
+                  />
+                  <dialog
+                    ref={profile}
+                    id="account-profile"
+                    aria-labelledby="profile-title"
+                    className={styles.profile}
+                  >
+                    <div className={styles.profileHeading}>
+                      <h2 id="profile-title">My profile</h2>
+                      <IconAction
+                        icon="close"
+                        label="Close profile"
+                        onClick={() => profile.current?.close()}
+                      />
+                    </div>
+                    <dl>
+                      <dt>Username</dt>
+                      <dd>{user.username}</dd>
+                      <dt>Roles</dt>
+                      <dd>
+                        {user.roles
+                          .map((role) => role.replace(/^ROLE_/, ""))
+                          .sort()
+                          .join(", ") || "None assigned"}
+                      </dd>
+                    </dl>
+                  </dialog>
+                </>
+              ) : error ? (
+                <IconAction
+                  icon="reset"
+                  label="Retry session check"
+                  onClick={() => location.reload()}
+                />
+              ) : (
+                <span role="status">Checking session…</span>
+              )}
+            </div>
           </div>
+          {error && (
+            <span className={styles.notice} role="alert">
+              {error}
+            </span>
+          )}
         </header>
         <main className={styles.main}>{children}</main>
       </div>

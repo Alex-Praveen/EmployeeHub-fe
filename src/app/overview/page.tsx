@@ -22,7 +22,12 @@ export default function Overview() {
       <h2 className={styles.heading}>HR workspace</h2>
       <div className={styles.grid}>
         {modules.map((area) => (
-          <Link className={styles.card} key={area.slug} href={"/" + area.slug}>
+          <Link
+            className={styles.card}
+            key={area.slug}
+            href={"/" + area.slug}
+            prefetch={false}
+          >
             <div className={styles.icon}>
               <Icon name={area.slug} />
             </div>

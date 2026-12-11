@@ -1,0 +1,135 @@
+--- a/src/main/java/com/employeehub/dto/attendance/AttendanceSearchRequestDTO.java
++++ b/src/main/java/com/employeehub/dto/attendance/AttendanceSearchRequestDTO.java
+@@ -13,5 +13,7 @@
+         LocalTime checkInFrom,
+         LocalTime checkInTo,
+         LocalTime checkOutFrom,
+-        LocalTime checkOutTo
++        LocalTime checkOutTo,
++        Long employeeId,
++        Long departmentId
+ ) {}
+--- a/src/main/java/com/employeehub/service/attendance/AttendanceService.java
++++ b/src/main/java/com/employeehub/service/attendance/AttendanceService.java
+@@ -104,6 +104,14 @@
+ 
+         // Notice we only need a if condition to check if a request parameter is not null, if null that object is excluded from the query, if not null it is included in the query.
+         // This is the role of the Specification API, we can make multiple search based on single or multiple criteria in a single request.
++        if (request.employeeId() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.equal(root.get("employee").get("employeeId"), request.employeeId()));
++        }
++        if (request.departmentId() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.equal(root.get("employee").get("department").get("departmentId"), request.departmentId()));
++        }
+         if(request.status() != null) {
+             specification = specification.and((root, query, cb) ->
+                     cb.equal(root.get("attendanceStatus"), request.status()));
+--- a/src/main/java/com/employeehub/dto/project/ProjectSearchRequestDTO.java
++++ b/src/main/java/com/employeehub/dto/project/ProjectSearchRequestDTO.java
+@@ -1,5 +1,7 @@
+ 
+ package com.employeehub.dto.project;
++
++import com.employeehub.enums.ProjectStatus;
+ 
+ import java.math.BigDecimal;
+ import java.time.LocalDate;
+@@ -10,6 +12,7 @@
+         String description,
+         LocalDate startDate,
+         LocalDate endDate,
+-        BigDecimal budget
++        BigDecimal budget,
++        ProjectStatus projectStatus
+ ) {
+ }
+--- a/src/main/java/com/employeehub/service/project/ProjectService.java
++++ b/src/main/java/com/employeehub/service/project/ProjectService.java
+@@ -45,6 +45,10 @@
+         Specification<Project> specification =
+                 (root, query, cb) -> cb.conjunction();
+ 
++        if (request.projectStatus() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.equal(root.get("projectStatus"), request.projectStatus()));
++        }
+         if (request.projectId() != null) {
+             specification = specification.and((root, query, cb) ->
+                     cb.equal(root.get("projectId"), request.projectId()));
+--- a/src/main/java/com/employeehub/dto/performanceReview/PerformanceReviewSearchRequestDTO.java
++++ b/src/main/java/com/employeehub/dto/performanceReview/PerformanceReviewSearchRequestDTO.java
+@@ -10,6 +10,8 @@
+         LocalDate reviewDateFrom,
+         LocalDate reviewDateTo,
+         Integer minRating,
+-        Integer maxRating
++        Integer maxRating,
++        LocalDate reviewDate,
++        Integer rating
+ ) {
+ }
+--- a/src/main/java/com/employeehub/controller/performanceReview/PerformanceReviewController.java
++++ b/src/main/java/com/employeehub/controller/performanceReview/PerformanceReviewController.java
+@@ -1,6 +1,7 @@
+ package com.employeehub.controller.performanceReview;
+ 
+-import com.employeehub.dto.performanceReview.PerformanceReviewRequestDTO;
++import com.employeehub.dto.performanceReview.PerformanceReviewSearchRequestDTO;
++import org.springframework.web.bind.annotation.ModelAttribute;
+ import com.employeehub.dto.performanceReview.PerformanceReviewResponseDTO;
+ import com.employeehub.service.performanceReview.PerformanceReviewService;
+ import org.springframework.web.bind.annotation.PostMapping;
+@@ -18,7 +19,7 @@
+         this.performanceReviewService = performanceReviewService;
+     }
+     @PostMapping("/search")
+-    public List<PerformanceReviewResponseDTO> searchPerformanceReviews(PerformanceReviewRequestDTO request) {
++    public List<PerformanceReviewResponseDTO> searchPerformanceReviews(@ModelAttribute PerformanceReviewSearchRequestDTO request) {
+         return performanceReviewService.searchPerformanceReviews(request);
+     }
+ }
+--- a/src/main/java/com/employeehub/service/performanceReview/PerformanceReviewService.java
++++ b/src/main/java/com/employeehub/service/performanceReview/PerformanceReviewService.java
+@@ -3,7 +3,7 @@
+ 
+ import com.employeehub.dto.employee.BasicEmployeeDTO;
+ import com.employeehub.dto.jobTitle.JobTitleDTO;
+-import com.employeehub.dto.performanceReview.PerformanceReviewRequestDTO;
++import com.employeehub.dto.performanceReview.PerformanceReviewSearchRequestDTO;
+ import com.employeehub.dto.performanceReview.PerformanceReviewResponseDTO;
+ 
+ import com.employeehub.entity.employee.Employee;
+@@ -30,10 +30,30 @@
+     }
+ 
+     @Transactional(readOnly = true)
+-    public List<PerformanceReviewResponseDTO> searchPerformanceReviews(PerformanceReviewRequestDTO request){
++    public List<PerformanceReviewResponseDTO> searchPerformanceReviews(PerformanceReviewSearchRequestDTO request){
+ 
+         Specification <PerformanceReview> specification = ((root, query, cb) ->  cb.conjunction());
+ 
++        if (request.reviewId() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.equal(root.get("reviewId"), request.reviewId()));
++        }
++        if (request.reviewDateFrom() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.greaterThanOrEqualTo(root.get("reviewDate"), request.reviewDateFrom()));
++        }
++        if (request.reviewDateTo() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.lessThanOrEqualTo(root.get("reviewDate"), request.reviewDateTo()));
++        }
++        if (request.minRating() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.greaterThanOrEqualTo(root.get("rating"), request.minRating()));
++        }
++        if (request.maxRating() != null) {
++            specification = specification.and((root, query, cb) ->
++                    cb.lessThanOrEqualTo(root.get("rating"), request.maxRating()));
++        }
+         if(request.employeeId() != null){
+             specification = specification.and((root, query, cb) -> cb.equal(root.get("employee").get("employeeId"), request.employeeId()));
+         }

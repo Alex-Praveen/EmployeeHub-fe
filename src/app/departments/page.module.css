@@ -36,3 +36,60 @@
   color: light-dark(#821c26, #ffc5cb);
   background: light-dark(#fff0f1, #43242c);
 }
+.teamActions,
+.pickerFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.teamActions {
+  margin-bottom: 12px;
+}
+.pickerBody {
+  display: grid;
+  gap: 12px;
+}
+.pickerBody p {
+  margin: 0;
+}
+.employeeSearch,
+.employeeOptions span {
+  display: grid;
+  gap: 4px;
+}
+.employeeOptions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.employeeOptions li + li {
+  border-top: 1px solid var(--line);
+}
+.employeeOptions label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.employeeOptions label:has(input:checked) {
+  background: var(--soft);
+}
+.employeeOptions small {
+  color: var(--muted);
+}
+.pickerFooter {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.pickerFooter span {
+  margin-inline-end: auto;
+}
+.addButton:not(:disabled) {
+  background: var(--hero);
+  color: white;
+}

@@ -1,4 +1,5 @@
 "use client";
+import AttendanceScopeFilter from "@/app/attendance/AttendanceScopeFilter";
 import IconAction from "@/components/actions/IconAction";
 import styles from "./records.module.css";
 import { useState, useEffect, useRef } from "react";
@@ -30,7 +31,9 @@ export default function Records({
   const [filter, setFilter] = useState("");
   const active = useRef<AbortController | null>(null);
   const op = area.operations[mode];
-  const searchFields = op.fields.filter((key) => !isIdentifier(key));
+  const searchFields = op.fields.filter(
+    (key) => !isIdentifier(key) || op.path === "attendance/search",
+  );
   async function load(operation: Operation, inputs: Record<string, string>) {
     active.current?.abort();
     const controller = new AbortController();
@@ -100,40 +103,50 @@ export default function Records({
           }}
         >
           <div className="fields">
-            {searchFields.map((k) => (
-              <label key={k}>
-                {label(k)}
-                {choices[k] ? (
-                  <select
-                    className={
-                      isStatusField(k) && values[k] ? statusClass(values[k]) : undefined
-                    }
-                    value={values[k] || ""}
-                    onChange={(e) => setValues({ ...values, [k]: e.target.value })}
-                  >
-                    <option value="">All</option>
-                    {choices[k].map((v) => (
-                      <option
-                        key={v}
-                        value={v}
-                        className={isStatusField(k) ? statusClass(v) : undefined}
-                      >
-                        {isStatusField(k) ? statusLabel(v) : v}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type={typeOfField(k)}
-                    required={op.path.includes("{")}
-                    min={k.endsWith("Id") ? 1 : undefined}
-                    step={/Amount|budget/.test(k) ? "any" : undefined}
-                    value={values[k] || ""}
-                    onChange={(e) => setValues({ ...values, [k]: e.target.value })}
-                  />
-                )}
-              </label>
-            ))}
+            {searchFields.map((k) =>
+              op.path === "attendance/search" &&
+              (k === "employeeId" || k === "departmentId") ? (
+                <AttendanceScopeFilter
+                  key={k}
+                  field={k}
+                  value={values[k] || ""}
+                  onChange={(value) => setValues({ ...values, [k]: value })}
+                />
+              ) : (
+                <label key={k}>
+                  {label(k)}
+                  {choices[k] ? (
+                    <select
+                      className={
+                        isStatusField(k) && values[k] ? statusClass(values[k]) : undefined
+                      }
+                      value={values[k] || ""}
+                      onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+                    >
+                      <option value="">All</option>
+                      {choices[k].map((v) => (
+                        <option
+                          key={v}
+                          value={v}
+                          className={isStatusField(k) ? statusClass(v) : undefined}
+                        >
+                          {isStatusField(k) ? statusLabel(v) : v}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type={typeOfField(k)}
+                      required={op.path.includes("{")}
+                      min={k.endsWith("Id") ? 1 : undefined}
+                      step={/Amount|budget/.test(k) ? "any" : undefined}
+                      value={values[k] || ""}
+                      onChange={(e) => setValues({ ...values, [k]: e.target.value })}
+                    />
+                  )}
+                </label>
+              ),
+            )}
           </div>
           <IconAction
             icon="search"

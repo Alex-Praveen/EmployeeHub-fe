@@ -1,7 +1,7 @@
 "use client";
 import { apiRequest } from "@/data/apiRequest";
 import PageHeader from "@/components/actions/PageHeader";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import IconAction from "@/components/actions/IconAction";
 import StatusBadge from "@/components/records/StatusBadge";
 import { choices } from "../workspace";
@@ -54,6 +54,7 @@ export default function Employees() {
   const [filter, setFilter] = useState("");
   const [status, setStatus] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
+  const editorDialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -80,6 +81,18 @@ export default function Employees() {
   }, [attempt]);
 
   const selected = editor && "employee" in editor ? editor.employee : undefined;
+  const modalEditor = editor !== null && editor.action !== "create";
+  useEffect(() => {
+    if (!modalEditor) return;
+    const dialog = editorDialog.current!;
+    dialog.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [modalEditor]);
   const titles = new Map(
     people.map((person) => [person.jobTitleId, person.jobTitleName]),
   );
@@ -136,6 +149,121 @@ export default function Employees() {
       setBusy(false);
     }
   }
+  const editorForm = editor && (
+    <form
+      key={editor.action + (selected?.employeeId ?? "")}
+      onSubmit={submit}
+      className={styles.form}
+    >
+      <h2 id="employee-editor-title">
+        {editor.action === "create"
+          ? "New employee"
+          : (editor.action === "terminate" ? "Terminate " : "Edit ") + nameOf(selected!)}
+      </h2>
+      {modalEditor && error && (
+        <p className={styles.formError} role="alert">
+          {error}
+        </p>
+      )}
+      {editor.action === "terminate" ? (
+        <p>This will mark the employee as terminated.</p>
+      ) : (
+        <>
+          {(["firstName", "lastName", "email", "phone", "dob", "hireDate"] as const).map(
+            (field, index) => (
+              <label key={field}>
+                {
+                  [
+                    "First name",
+                    "Last name",
+                    "Email",
+                    "Phone",
+                    "Date of birth",
+                    "Hire date",
+                  ][index]
+                }
+                <input
+                  name={field}
+                  type={["text", "text", "email", "tel", "date", "date"][index]}
+                  defaultValue={selected?.[field] ?? ""}
+                  maxLength={[80, 80, 150, 25][index]}
+                  required={["firstName", "lastName", "email", "hireDate"].includes(
+                    field,
+                  )}
+                />
+              </label>
+            ),
+          )}
+          <label>
+            Status
+            <select
+              name="employmentStatus"
+              defaultValue={selected?.employmentStatus ?? "ACTIVE"}
+            >
+              {choices.employmentStatus.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Department
+            <select
+              required
+              name="departmentId"
+              defaultValue={selected?.departmentId ?? ""}
+            >
+              <option value="">Select department</option>
+              {Array.from(units, ([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Job title
+            <select required name="jobTitleId" defaultValue={selected?.jobTitleId ?? ""}>
+              <option value="">Select job title</option>
+              {Array.from(titles, ([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Manager
+            <select name="managerId" defaultValue={selected?.managerId ?? ""}>
+              <option value="">No manager</option>
+              {people
+                .filter((p) => p.employeeId !== selected?.employeeId)
+                .map((p) => (
+                  <option key={p.employeeId} value={p.employeeId}>
+                    {nameOf(p)}
+                  </option>
+                ))}
+            </select>
+          </label>
+        </>
+      )}
+      <div>
+        <IconAction
+          icon={editor.action === "terminate" ? "terminate" : "save"}
+          label={editor.action === "terminate" ? "Confirm termination" : "Save employee"}
+          type="submit"
+          disabled={busy}
+        />{" "}
+        <IconAction
+          icon="back"
+          label="Cancel"
+          type="button"
+          autoFocus={editor.action === "terminate"}
+          disabled={busy}
+          onClick={() => open(null)}
+        />
+      </div>
+    </form>
+  );
   return (
     <section className={styles.page}>
       <PageHeader title="Employees" subtitle="People directory">
@@ -146,7 +274,7 @@ export default function Employees() {
           onClick={() => open({ action: "create" })}
         />
       </PageHeader>
-      {error && (
+      {error && !modalEditor && (
         <p role="alert">
           {error}{" "}
           {!editor && (
@@ -163,121 +291,20 @@ export default function Employees() {
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
-      {editor && (
-        <form
-          key={editor.action + (selected?.employeeId ?? "")}
-          onSubmit={submit}
-          className={styles.form}
+      {modalEditor ? (
+        <dialog
+          ref={editorDialog}
+          className={styles.dialog}
+          aria-labelledby="employee-editor-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            if (!busy) open(null);
+          }}
         >
-          <h2>
-            {editor.action === "create"
-              ? "New employee"
-              : (editor.action === "terminate" ? "Terminate " : "Edit ") +
-                nameOf(selected!)}
-          </h2>
-          {editor.action === "terminate" ? (
-            <p>This will mark the employee as terminated.</p>
-          ) : (
-            <>
-              {(
-                ["firstName", "lastName", "email", "phone", "dob", "hireDate"] as const
-              ).map((field, index) => (
-                <label key={field}>
-                  {
-                    [
-                      "First name",
-                      "Last name",
-                      "Email",
-                      "Phone",
-                      "Date of birth",
-                      "Hire date",
-                    ][index]
-                  }
-                  <input
-                    name={field}
-                    type={["text", "text", "email", "tel", "date", "date"][index]}
-                    defaultValue={selected?.[field] ?? ""}
-                    maxLength={[80, 80, 150, 25][index]}
-                    required={["firstName", "lastName", "email", "hireDate"].includes(
-                      field,
-                    )}
-                  />
-                </label>
-              ))}
-              <label>
-                Status
-                <select
-                  name="employmentStatus"
-                  defaultValue={selected?.employmentStatus ?? "ACTIVE"}
-                >
-                  {choices.employmentStatus.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Department
-                <select
-                  required
-                  name="departmentId"
-                  defaultValue={selected?.departmentId ?? ""}
-                >
-                  <option value="">Select department</option>
-                  {Array.from(units, ([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Job title
-                <select
-                  required
-                  name="jobTitleId"
-                  defaultValue={selected?.jobTitleId ?? ""}
-                >
-                  <option value="">Select job title</option>
-                  {Array.from(titles, ([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Manager
-                <select name="managerId" defaultValue={selected?.managerId ?? ""}>
-                  <option value="">No manager</option>
-                  {people
-                    .filter((p) => p.employeeId !== selected?.employeeId)
-                    .map((p) => (
-                      <option key={p.employeeId} value={p.employeeId}>
-                        {nameOf(p)}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            </>
-          )}
-          <div>
-            <IconAction
-              icon={editor.action === "terminate" ? "terminate" : "save"}
-              label={
-                editor.action === "terminate" ? "Confirm termination" : "Save employee"
-              }
-              type="submit"
-              disabled={busy}
-            />{" "}
-            <IconAction
-              icon="back"
-              label="Cancel"
-              type="button"
-              disabled={busy}
-              onClick={() => open(null)}
-            />
-          </div>
-        </form>
+          {editorForm}
+        </dialog>
+      ) : (
+        editorForm
       )}
       <div className={styles.filters}>
         <input

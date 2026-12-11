@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./session";
 import { QueryClient, hashKey, isCancelledError } from "@tanstack/query-core";
 
 export const readPolicy = { staleTime: 30_000, gcTime: 120_000, retry: false } as const;
@@ -31,7 +32,10 @@ function requestKey(path: string, init: RequestInit) {
 }
 
 function affectedResources(resource: string, action: string) {
-  if (resource === "departments" && action === "transfer")
+  if (
+    resource === "departments" &&
+    (action === "transfer" || /^\d+\/employees$/.test(action))
+  )
     return ["departments", "employees", "leave-requests"];
   if (resource === "leave-requests" && action === "update-status")
     return [resource, "attendance"];
@@ -68,6 +72,7 @@ function responseFrom(snapshot: Snapshot) {
 export async function apiRequest(
   path: string,
   init: RequestInit = {},
+  staleTime: number = readPolicy.staleTime,
 ): Promise<Response> {
   const key = requestKey(path, init);
   const [resource, action, method] = key;
@@ -81,7 +86,7 @@ export async function apiRequest(
       throw new Error("This change is already being submitted.");
     pendingWrites.add(lock);
     try {
-      const response = await fetch(path, init);
+      const response = await authenticatedFetch(path, init);
       if (response.ok && epoch === session) {
         const affected = affectedResources(resource, action);
         const filters = {
@@ -106,8 +111,13 @@ export async function apiRequest(
     try {
       const snapshot = await client.fetchQuery({
         queryKey: key,
+        staleTime,
         queryFn: async ({ signal }): Promise<Snapshot> => {
-          const response = await fetch(path, { ...init, signal, cache: "no-store" });
+          const response = await authenticatedFetch(path, {
+            ...init,
+            signal,
+            cache: "no-store",
+          });
           const snapshot = {
             text: await response.text(),
             status: response.status,

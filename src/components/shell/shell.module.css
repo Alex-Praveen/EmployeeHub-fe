@@ -80,6 +80,8 @@
   flex: 1;
 }
 .bar {
+  position: relative;
+  flex-wrap: wrap;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -92,7 +94,8 @@
   font-size: 13px;
   color: var(--muted);
 }
-.bar div {
+.controls,
+.account {
   display: flex;
   gap: 6px;
 }
@@ -148,4 +151,52 @@
   .bar button {
     padding: 5px 8px;
   }
+}
+
+.controls,
+.account {
+  align-items: center;
+}
+.controls {
+  margin-inline-start: auto;
+}
+.account {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 10px;
+  margin-inline-start: 4px;
+}
+.notice {
+  flex-basis: 100%;
+  text-align: end;
+}
+.profile {
+  width: min(23rem, calc(100% - 2rem));
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.profile::backdrop {
+  background: rgb(14 14 36 / 55%);
+}
+.profileHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.profileHeading h2 {
+  margin: 0;
+}
+.profile dl {
+  margin: 1rem 0 0;
+}
+.profile dt {
+  color: var(--muted);
+  margin-top: 0.8rem;
+}
+.profile dd {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }

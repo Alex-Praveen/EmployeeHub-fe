@@ -11,6 +11,8 @@ import {
   Ban,
   Trash2,
   UserRoundMinus,
+  UserRound,
+  LogOut,
   Plus,
   Search,
   RotateCcw,
@@ -24,6 +26,8 @@ import {
 import styles from "./IconAction.module.css";
 
 const icons = {
+  profile: UserRound,
+  logout: LogOut,
   today: CalendarDays,
   next: ArrowRight,
   transfer: ArrowRightLeft,

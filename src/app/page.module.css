@@ -36,7 +36,8 @@
   font-size: 1rem;
   color: #e7e5ff;
 }
-.intro a {
+.intro a,
+.intro button {
   display: inline-flex;
   gap: 14px;
   align-items: center;
@@ -46,6 +47,7 @@
   color: #25204f;
   font-weight: 650;
 }
-.intro a:hover {
+.intro a:hover,
+.intro button:hover {
   background: white;
 }

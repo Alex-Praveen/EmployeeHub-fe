@@ -45,6 +45,8 @@ export const areas: Area[] = [
     subtitle: "Find attendance records by status, date and working hours.",
     operations: [
       search("attendance/search", [
+        "employeeId",
+        "departmentId",
         "status",
         "startDate",
         "endDate",
@@ -74,7 +76,15 @@ export const areas: Area[] = [
     operations: [
       search(
         "projects/search",
-        ["projectId", "projectName", "description", "startDate", "endDate", "budget"],
+        [
+          "projectId",
+          "projectName",
+          "projectStatus",
+          "description",
+          "startDate",
+          "endDate",
+          "budget",
+        ],
         "Find projects",
       ),
       search(
@@ -99,7 +109,10 @@ export const areas: Area[] = [
           "reviewerId",
           "reviewDate",
           "rating",
-          "comments",
+          "reviewDateFrom",
+          "reviewDateTo",
+          "minRating",
+          "maxRating",
         ]),
         query: true,
       },
@@ -122,6 +135,7 @@ export const areas: Area[] = [
   },
 ];
 export const choices: Record<string, string[]> = {
+  projectStatus: ["PLANNED", "ACTIVE", "COMPLETED", "ON_HOLD"],
   employmentStatus: ["ACTIVE", "ON_LEAVE", "RESIGNED", "TERMINATED"],
   status: ["PRESENT", "ABSENT", "REMOTE", "HALF_DAY"],
   leaveType: ["ANNUAL", "SICK", "PERSONAL", "PARENTAL"],
@@ -137,7 +151,7 @@ export function typeOfField(key: string) {
   if (key === "createdFrom" || key === "createdTo") return "datetime-local";
   if (/^check/.test(key)) return "time";
   if (/Date|^effective/.test(key)) return "date";
-  if (/Id$|Amount$|rating|budget/.test(key)) return "number";
+  if (/Id$|Amount$|[Rr]ating|budget/.test(key)) return "number";
   return "text";
 }
 

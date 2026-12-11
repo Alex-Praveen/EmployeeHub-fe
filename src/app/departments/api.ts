@@ -17,7 +17,7 @@ export class DepartmentRequestError extends Error {
 }
 
 export async function postDepartment(
-  action: "create" | "transfer" | "search",
+  action: "create" | "transfer" | "search" | `${string}/employees`,
   body: object,
   signal?: AbortSignal,
 ) {
